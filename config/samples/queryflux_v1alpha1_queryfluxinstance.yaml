@@ -1,0 +1,61 @@
+apiVersion: queryflux.dev/v1alpha1
+kind: QueryFluxInstance
+metadata:
+  name: acme-corp
+  namespace: default
+  labels:
+    app.kubernetes.io/name: queryflux-operator
+    app.kubernetes.io/managed-by: kustomize
+spec:
+  suspend: false
+  tenancy:
+    mode: dedicated
+    displayName: Acme Corp
+  image:
+    repository: ghcr.io/lakeops-org/queryflux
+    tag: "0.2.0"
+    variant: slim
+  replicas: 2
+  autoscaling:
+    enabled: true
+    minReplicas: 2
+    maxReplicas: 8
+    targetCPUUtilizationPercentage: 70
+  podDisruptionBudget:
+    enabled: true
+  persistence:
+    schema: tenant_acme
+    postgresRef:
+      secretName: queryflux-rds
+      hostKey: host
+      userKey: user
+      passwordKey: password
+      database: queryflux
+  auth:
+    provider: none
+    required: false
+  frontends:
+    trinoHttp:
+      enabled: true
+      port: 8080
+    adminApi:
+      port: 9000
+  clusterGroups:
+    trino-primary:
+      engine: trino
+      maxRunningQueries: 50
+      clusters:
+        - name: trino-1
+          endpoint: http://trino.example.svc:8080
+  routers:
+    - type: protocolBased
+      trinoHttp: trino-primary
+  routingFallback: trino-primary
+  ingress:
+    enabled: false
+    # host: queryflux.example.com
+  observability:
+    serviceMonitor:
+      enabled: false
+      interval: 30s
+  configPolicy: BootstrapOnly

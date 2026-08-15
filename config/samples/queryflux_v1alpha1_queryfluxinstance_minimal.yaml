@@ -1,0 +1,27 @@
+apiVersion: queryflux.dev/v1alpha1
+kind: QueryFluxInstance
+metadata:
+  name: acme-minimal
+  namespace: default
+spec:
+  image:
+    tag: "0.2.0"
+  replicas: 1
+  persistence:
+    schema: tenant_acme
+    postgresRef:
+      secretName: queryflux-rds
+  frontends:
+    trinoHttp:
+      enabled: true
+      port: 8080
+  clusterGroups:
+    local:
+      engine: trino
+      clusters:
+        - name: trino-1
+          endpoint: http://trino.default.svc:8080
+  routers:
+    - type: protocolBased
+      trinoHttp: local
+  routingFallback: local

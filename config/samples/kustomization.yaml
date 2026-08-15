@@ -1,0 +1,5 @@
+## Append samples of your project ##
+resources:
+- queryflux_v1alpha1_queryfluxinstance.yaml
+- queryflux_v1alpha1_queryfluxinstance_minimal.yaml
+# +kubebuilder:scaffold:manifestskustomizesamples
